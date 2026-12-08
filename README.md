@@ -1,1 +1,178 @@
-# biblioteca
+# Biblioteca Aurora — Biblioteca Digital
+
+Trabalho 02 — Biblioteca Digital, da disciplina PTAC2 — Programação e
+Tecnologias para Aplicações Cliente 2 (IFMS, semestre 2026/02).
+Professor: André L. Violin.
+
+A **Biblioteca Aurora** é um catálogo digital de biblioteca construído do
+zero com React + Vite + Tailwind CSS v4 + shadcn/ui, com o conteúdo das
+Aulas 01 a 08. Não é uma loja: não há preço nem carrinho de compras.
+O que ela faz:
+
+- catálogo com 12 livros e 6 gêneros, com filtro por gênero que funciona;
+- empréstimos com contador no Header e devolução;
+- reserva de livro por e-mail, com validação;
+- consulta de disponibilidade simulada, com estado de carregamento;
+- painel de atividade recente, alimentado por um event bus (Observer);
+- tema claro e escuro.
+
+## Como rodar
+
+Pré-requisitos: Node.js 20+ e npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Depois abra http://localhost:5173 no navegador.
+
+Para conferir o build de produção:
+
+```bash
+npm run build
+```
+
+O build precisa terminar sem erro — é a prova de que o projeto está
+completo e com as dependências declaradas corretamente.
+
+## Estrutura do projeto
+
+```text
+src/
+  main.jsx                 # ponto de entrada, importa ./index.css
+  App.jsx                  # estado elevado: generoAtivo, emprestimos, temaEscuro
+  index.css                # @import "tailwindcss" + variante dark: (estratégia class)
+  data/
+    books.js               # catálogo separado da interface (RF1)
+  lib/
+    eventBus.js            # event bus no padrão Observer (RF8)
+    utils.js               # cn() — junta classes do Tailwind
+  components/
+    Header.jsx             # nome, contador de empréstimos, botão de tema
+    FilterBar.jsx          # botões de gênero
+    BookGrid.jsx           # grade responsiva de livros
+    BookCard.jsx           # capa, dados, Emprestar e Consultar disponibilidade
+    LoanPanel.jsx          # empréstimos ativos, com Devolver
+    ReservationForm.jsx    # reserva por e-mail, com validação
+    ActivityPanel.jsx      # últimas ações, via event bus
+    Footer.jsx             # horário de funcionamento e links
+    ui/
+      button.jsx           # Button do shadcn/ui
+      input.jsx            # Input do shadcn/ui
+      card.jsx             # Card do shadcn/ui
+```
+
+## Requisitos funcionais (RF1–RF8)
+
+| Requisito | Como foi atendido |
+| --- | --- |
+| RF1 — estrutura e dados separados | Componentes em arquivos próprios em `src/components/`; catálogo em `src/data/books.js` com `export const books` e `export const genres`; cada livro tem `id`, `title`, `author`, `genre`, `pages` e `available`; leitura com destructuring (`const { title, author } = book`). |
+| RF2 — layout responsivo | Grade `grid-cols-1 sm:grid-cols-2 md:grid-cols-3` (mobile-first, base antes dos prefixos); Header mantém nome e contador no celular (`hidden sm:inline` no texto de apoio); Footer `flex-col sm:flex-row`; `hover:` no card e `focus:` visível no botão e no campo. |
+| RF3 — filtro por gênero | Livros renderizados com `.map()` e `key={book.id}`; o gênero ativo vive no `App` e desce por props para `FilterBar` e `BookGrid` (lifting state up); "Todos" devolve o catálogo completo; botão ativo com `aria-pressed="true"`. |
+| RF4 — empréstimos com contador | Botão "Emprestar" adiciona o livro ao painel, no máximo uma vez (depois mostra "Emprestado"); livro com `available: false` fica com o botão desabilitado; o Header mostra `Empréstimos (n)` com template string, total derivado de `emprestimos`; atualização imutável com spread e atualização funcional; botão "Devolver" remove a entrada. |
+| RF5 — reserva por e-mail | Input controlado (`value` do estado, `onChange` atualiza); envio no `onSubmit` do `<form>` com `event.preventDefault()`; campo vazio (só espaços, `.trim()`) não envia e mostra "Digite seu e-mail para continuar."; e-mail precisa de `@` e de ponto depois do `@`; envio aceito confirma na tela e registra a ação no painel de atividade. |
+| RF6 — dark mode e shadcn/ui | Botão alterna o tema; a classe `dark` é colocada no elemento raiz (`<html>` e no `<div>` raiz) e as classes `dark:` mudam fundo, texto e destaques; Tailwind v4 via plugin do Vite, com a estratégia `class` declarada no CSS (`@custom-variant dark`); `Button`, `Input` e `Card` do shadcn/ui usados de verdade na aplicação. |
+| RF7 — consulta de disponibilidade | Cada livro tem "Consultar disponibilidade", que simula uma requisição com `Promise` + `setTimeout` (900 ms), mostra "Consultando..." e depois "Disponível para empréstimo" ou "Indisponível no momento". A resposta da pergunta do enunciado está na seção abaixo. |
+| RF8 — painel de atividade | Painel "Atividade recente" mostra no máximo as 5 últimas ações e começa vazio; a comunicação não usa props: quem dispara a ação publica um evento no event bus e o painel se inscreve para recebê-lo; a inscrição é feita dentro de um `useEffect` e o cleanup remove a inscrição ao desmontar. |
+
+## Resposta do RF7 — o que aparece primeiro no console?
+
+Pergunta do enunciado: o que aparece primeiro no console, o
+`console.log('sincrono')`, o `console.log('microtask')` (dentro de um
+`Promise.then`) ou o `console.log('macrotask')` (dentro de um
+`setTimeout`)? Por quê?
+
+**Resposta: primeiro aparece `sincrono`, depois `microtask` e por
+último `macrotask`.**
+
+Por quê: o `console.log('sincrono')` roda direto na **call stack**,
+junto com o código síncrono — ele nem entra em fila, executa na hora.
+Quando a call stack esvazia, o JavaScript esvazia primeiro a fila de
+**microtasks**: o callback do `Promise.then` é uma microtask, então o
+`console.log('microtask')` roda antes de qualquer macrotask.
+Só depois disso o event loop pega a próxima **macrotask** da callback
+queue — o callback do `setTimeout` é uma macrotask, então o
+`console.log('macrotask')` aparece por último, mesmo que o atraso do
+`setTimeout` seja 0 ms. Em resumo: código síncrono primeiro,
+microtasks em seguida, macrotasks por último.
+
+Na aplicação, a consulta de disponibilidade usa exatamente isso:
+`consultarDisponibilidade` devolve uma `Promise` que resolve dentro
+de um `setTimeout` de 900 ms, e o `await` espera a Promise resolver
+antes de mostrar o resultado.
+
+## Padrão Observer — diagrama
+
+O painel de atividade não recebe as ações por props. Quem dispara uma
+ação publica um evento; quem se interessa se inscreve para recebê-lo.
+
+```mermaid
+flowchart LR
+    A[App / BookCard / ReservationForm] -- emit("atividade", {text, time}) --> B[eventBus.js]
+    B -- subscribe("atividade", callback) --> C[ActivityPanel]
+    C -- unsubscribe no cleanup do useEffect --> B
+```
+
+| Papel | Quem | O que faz |
+| --- | --- | --- |
+| Publicador (Subject) | `App`, `BookCard`, `ReservationForm` | chama `emit("atividade", ...)` quando algo acontece |
+| Event bus | `src/lib/eventBus.js` | guarda os ouvintes; `subscribe` devolve a função de cancelamento, `emit` avisa todos |
+| Observador (Observer) | `ActivityPanel` | se inscreve em `useEffect`, recebe as ações e mostra as 5 últimas; o cleanup chama `unsubscribe` |
+
+## Decisões técnicas
+
+- **React 18 + Vite**, com componentes funcionais e hooks; sem class
+  components e sem TypeScript, no nível técnico integrado do trabalho.
+- **ES Modules** (`import` / `export`) em todo o projeto, sem `require`.
+- **Tailwind CSS v4** pelo plugin do Vite (`@tailwindcss/vite` no
+  `vite.config.js` e `@import "tailwindcss"` no CSS principal); o
+  layout é todo Tailwind, sem CSS escrito à mão para layout.
+- **shadcn/ui**: os componentes `Button`, `Input` e `Card` seguem o
+  padrão do shadcn/ui (com `cva`, `clsx`, `tailwind-merge` e
+  `@radix-ui/react-slot`). A CLI do shadcn é interativa, então os
+  componentes foram criados no mesmo padrão em `src/components/ui/`
+  e são usados de verdade na aplicação — `Input` no formulário de
+  reserva, `Button` nas ações e `Card` no card do livro e nos painéis.
+- **Estado mínimo e sem redundância**: o total de empréstimos é
+  derivado de `emprestimos`; o gênero ativo vive só no `App`.
+- **Sem persistência**: os empréstimos se perdem ao recarregar a
+  página, como prevê o enunciado (localStorage é conteúdo da Aula 13
+  e não era obrigatório).
+- **Capas**: placeholders neutros — um retângulo com a inicial do
+  título e uma cor por gênero. Não foram desenhadas capas de livros.
+- **Código em inglês**, com comentários em português nos pontos que
+  merecem explicação e JSDoc nas funções utilitárias.
+- **Interface própria**: a biblioteca não reproduz o layout nem o
+  código da landing page ALPINE do tutorial da Aula 08, que foi usada
+  só como referência de sintaxe do Tailwind.
+
+## Capturas de tela
+
+As capturas de tela (desktop, celular e tema escuro) ainda serão
+adicionadas aqui em seguida. Elas estão pendentes — nenhuma imagem
+foi incluída neste envio.
+
+- [ ] Desktop
+- [ ] Celular
+- [ ] Tema escuro
+
+## Commits
+
+Histórico com 8 commits de desenvolvimento, além do commit inicial
+do repositório:
+
+1. `feat: base Vite + React + Tailwind v4`
+2. `feat: catálogo de livros e event bus`
+3. `feat: Header, Footer e grade responsiva`
+4. `feat: filtro por gênero com estado elevado`
+5. `feat: empréstimos com contador e devolução`
+6. `feat: reserva por e-mail com validação`
+7. `feat: dark mode e componentes shadcn/ui`
+8. `feat: consulta de disponibilidade, painel de atividade e README completo`
+
+## Entrega
+
+Entrega exclusivamente via GitHub, com o link deste repositório
+enviado pela plataforma da disciplina (Moodle/AVE). O link precisa
+apontar para a branch padrão (`main`) com o trabalho completo.
