@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* Estratégia "class" do dark mode (Tailwind v4): a variante dark: só
+   vale quando um ancestral tem a classe .dark. A Aula 08 apresenta a
+   forma darkMode: "class"; no v4 ela é declarada aqui, no CSS do
+   projeto, com @custom-variant. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* O layout é todo Tailwind: nenhuma regra de layout escrita à mão aqui. */
