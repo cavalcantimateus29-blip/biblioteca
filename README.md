@@ -68,13 +68,13 @@ src/
 | Requisito | Como foi atendido |
 | --- | --- |
 | RF1 — estrutura e dados separados | Componentes em arquivos próprios em `src/components/`; catálogo em `src/data/books.js` com `export const books` e `export const genres`; cada livro tem `id`, `title`, `author`, `genre`, `pages` e `available`; leitura com destructuring (`const { title, author } = book`). |
-| RF2 — layout responsivo | Grade `grid-cols-1 sm:grid-cols-2 md:grid-cols-3` (mobile-first, base antes dos prefixos); Header mantém nome e contador no celular (`hidden sm:inline` no texto de apoio); Footer `flex-col sm:flex-row`; `hover:` no card e `focus:` visível no botão e no campo. |
+| RF2 — layout responsivo | Grade mobile-first `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`: a base sem prefixo é o celular, com 1 coluna; 2 colunas só a partir de `sm:` e 3 só a partir de `lg:`. A seção de empréstimos também declara a base `grid-cols-1 md:grid-cols-2`. Header mantém nome e contador no celular (`hidden sm:inline` no texto de apoio); Footer `flex-col sm:flex-row`; `hover:` no card e `focus:` visível no botão e no campo. |
 | RF3 — filtro por gênero | Livros renderizados com `.map()` e `key={book.id}`; o gênero ativo vive no `App` e desce por props para `FilterBar` e `BookGrid` (lifting state up); "Todos" devolve o catálogo completo; botão ativo com `aria-pressed="true"`. |
 | RF4 — empréstimos com contador | Botão "Emprestar" adiciona o livro ao painel, no máximo uma vez (depois mostra "Emprestado"); livro com `available: false` fica com o botão desabilitado; o Header mostra `Empréstimos (n)` com template string, total derivado de `emprestimos`; atualização imutável com spread e atualização funcional; botão "Devolver" remove a entrada. |
 | RF5 — reserva por e-mail | Input controlado (`value` do estado, `onChange` atualiza); envio no `onSubmit` do `<form>` com `event.preventDefault()`; campo vazio (só espaços, `.trim()`) não envia e mostra "Digite seu e-mail para continuar."; e-mail precisa de `@` e de ponto depois do `@`; envio aceito confirma na tela e registra a ação no painel de atividade. |
 | RF6 — dark mode e shadcn/ui | Botão alterna o tema; a classe `dark` é colocada no elemento raiz (`<html>` e no `<div>` raiz) e as classes `dark:` mudam fundo, texto e destaques; Tailwind v4 via plugin do Vite, com a estratégia `class` declarada no CSS (`@custom-variant dark`); `Button`, `Input` e `Card` do shadcn/ui usados de verdade na aplicação. |
 | RF7 — consulta de disponibilidade | Cada livro tem "Consultar disponibilidade", que simula uma requisição com `Promise` + `setTimeout` (900 ms), mostra "Consultando..." e depois "Disponível para empréstimo" ou "Indisponível no momento". A resposta da pergunta do enunciado está na seção abaixo. |
-| RF8 — painel de atividade | Painel "Atividade recente" mostra no máximo as 5 últimas ações e começa vazio; a comunicação não usa props: quem dispara a ação publica um evento no event bus e o painel se inscreve para recebê-lo; a inscrição é feita dentro de um `useEffect` e o cleanup remove a inscrição ao desmontar. |
+| RF8 — painel de atividade | Painel "Atividade recente" mostra no máximo as 5 últimas ações e começa vazio; a comunicação não usa props: quem dispara a ação publica um evento no event bus e o painel se inscreve para recebê-lo; a inscrição é feita dentro de um `useEffect` e o cleanup remove a inscrição ao desmontar. Cada evento recebe um `id` estável no `emit` do event bus, e a lista usa `key={atividade.id}` — nunca índice nem horário. |
 
 ## Resposta do RF7 — o que aparece primeiro no console?
 
@@ -149,18 +149,24 @@ flowchart LR
 
 ## Capturas de tela
 
-As capturas de tela (desktop, celular e tema escuro) ainda serão
-adicionadas aqui em seguida. Elas estão pendentes — nenhuma imagem
-foi incluída neste envio.
+Capturas do app rodando (Biblioteca Aurora, 12 livros, 6 gêneros):
 
-- [ ] Desktop
-- [ ] Celular
-- [ ] Tema escuro
+### Desktop
+
+![Biblioteca Aurora no desktop](screenshots/desktop.png)
+
+### Celular
+
+![Biblioteca Aurora no celular](screenshots/celular.png)
+
+### Tema escuro
+
+![Biblioteca Aurora no tema escuro](screenshots/tema-escuro.png)
 
 ## Commits
 
 Histórico com 8 commits de desenvolvimento, além do commit inicial
-do repositório:
+do repositório, e os commits de correção da recuperação:
 
 1. `feat: base Vite + React + Tailwind v4`
 2. `feat: catálogo de livros e event bus`
@@ -170,6 +176,27 @@ do repositório:
 6. `feat: reserva por e-mail com validação`
 7. `feat: dark mode e componentes shadcn/ui`
 8. `feat: consulta de disponibilidade, painel de atividade e README completo`
+9. `fix: grid mobile-first e key estável no painel de atividade`
+10. `docs: README com correções da recuperação e capturas de tela`
+11. `docs: imagens das capturas de tela`
+
+## Correções da recuperação
+
+A partir do feedback da avaliação ("Grid base grid-cols-2 - revise o
+mobile-first. No painel, key hibrida com time - prefira id estavel"):
+
+- **Mobile-first (RF2):** a grade de livros declara a base do celular
+  como `grid-cols-1` e só aumenta depois — `sm:grid-cols-2` e
+  `lg:grid-cols-3`. A seção de empréstimos também declara a base
+  `grid-cols-1` antes de `md:grid-cols-2`. Nenhuma grade começa com
+  2 colunas no celular.
+- **Key estável (RF8):** o painel de atividade não usa mais
+  ``key={`${atividade.time}-${index}`}``. Cada evento publicado ganha
+  um `id` único e estável no `emit` de `src/lib/eventBus.js`
+  (`atividade-1`, `atividade-2`, ...) e a lista usa
+  `key={atividade.id}`.
+- **Capturas de tela:** as imagens de desktop, celular e tema escuro
+  foram incluídas neste README, na seção "Capturas de tela" acima.
 
 ## Entrega
 
