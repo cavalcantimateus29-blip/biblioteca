@@ -10,14 +10,14 @@ export const genres = [
   "Poesia",
 ]
 
-// Cor da capa (placeholder) por gênero, usada no BookCard.
+// Gradiente da capa (placeholder tipográfico) por gênero, usado no BookCard.
 export const genreColors = {
-  "Ficção": "bg-emerald-600",
-  "Fantasia": "bg-violet-600",
-  "Romance": "bg-rose-600",
-  "Ciência": "bg-sky-600",
-  "História": "bg-amber-600",
-  "Poesia": "bg-teal-600",
+  "Ficção": "from-emerald-500 to-emerald-800",
+  "Fantasia": "from-violet-500 to-violet-800",
+  "Romance": "from-rose-500 to-rose-800",
+  "Ciência": "from-sky-500 to-sky-800",
+  "História": "from-amber-500 to-amber-800",
+  "Poesia": "from-teal-500 to-teal-800",
 }
 
 export const books = [

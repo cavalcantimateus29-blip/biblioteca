@@ -153,8 +153,10 @@ flowchart LR
 - **Sem persistência**: os empréstimos se perdem ao recarregar a
   página, como prevê o enunciado (localStorage é conteúdo da Aula 13
   e não era obrigatório).
-- **Capas**: placeholders neutros — um retângulo com a inicial do
-  título e uma cor por gênero. Não foram desenhadas capas de livros.
+- **Capas**: placeholders tipográficos — gradiente por gênero, com
+  gênero, título e autor compostos como numa capa, lombada à esquerda
+  e inicial ao fundo. Não foram desenhadas as capas reais dos livros,
+  como pede o enunciado.
 - **Código em inglês**, com comentários em português nos pontos que
   merecem explicação e JSDoc nas funções utilitárias.
 - **Interface própria**: a biblioteca não reproduz o layout nem o
