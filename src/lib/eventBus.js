@@ -4,6 +4,11 @@
 
 const listeners = new Map()
 
+// Contador de ids das atividades: cada evento publicado ganha um id
+// único e estável, para o painel usar como key na lista (nunca o
+// índice nem o horário, que podem se repetir).
+let proximoId = 1
+
 /**
  * Inscreve um ouvinte em um evento.
  * @param {string} event - nome do evento (ex.: "atividade")
@@ -30,5 +35,11 @@ export function subscribe(event, callback) {
  * @returns {void}
  */
 export function emit(event, payload) {
-  listeners.get(event)?.forEach((callback) => callback(payload))
+  // Se o payload ainda não tem id, o bus atribui um id estável aqui,
+  // na publicação. Quem recebe usa esse id como key da lista.
+  const payloadComId =
+    payload && typeof payload === "object" && !payload.id
+      ? { ...payload, id: `atividade-${proximoId++}` }
+      : payload
+  listeners.get(event)?.forEach((callback) => callback(payloadComId))
 }

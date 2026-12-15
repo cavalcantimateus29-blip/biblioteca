@@ -29,8 +29,10 @@ export default function ActivityPanel() {
           </p>
         ) : (
           <ul className="space-y-2">
-            {atividades.map((atividade, index) => (
-              <li key={`${atividade.time}-${index}`} className="flex justify-between gap-3 text-sm">
+            {atividades.map((atividade) => (
+              // Key com id estável do evento (atribuído no eventBus),
+              // nunca índice nem horário, que podem se repetir.
+              <li key={atividade.id} className="flex justify-between gap-3 text-sm">
                 <span>{atividade.text}</span>
                 <span className="shrink-0 text-slate-400">{atividade.time}</span>
               </li>

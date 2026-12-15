@@ -85,7 +85,7 @@ export default function App() {
             <BookGrid books={livrosFiltrados} emprestimos={emprestimos} onEmprestar={emprestar} />
           </section>
 
-          <section id="emprestimos" className="grid gap-4 md:grid-cols-2">
+          <section id="emprestimos" className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <LoanPanel emprestimos={emprestimos} onDevolver={devolver} />
             <ReservationForm />
           </section>

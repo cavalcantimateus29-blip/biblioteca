@@ -14,7 +14,7 @@ function consultarDisponibilidade(book) {
 
 export default function BookCard({ book, emprestado, onEmprestar }) {
   // Destructuring na leitura dos dados (RF1).
-  const { id, title, author, genre, pages, available } = book
+  const { title, author, genre, pages, available } = book
   const [consulta, setConsulta] = useState("idle") // idle | consultando | disponivel | indisponivel
 
   async function handleConsultar() {
